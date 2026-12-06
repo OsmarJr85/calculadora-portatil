@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Portátil</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="calculadora" role="application" aria-label="Calculadora portátil">
+    <div class="display" aria-live="polite" aria-atomic="true">
+      <div class="expressao" id="expressao" aria-hidden="true"></div>
+      <div class="resultado" id="displayValor" role="status" aria-live="assertive">0</div>
+    </div>
+    <div class="botoes" role="grid" aria-label="Teclado da calculadora">
+      <button type="button" class="btn func" data-acao="limpar" aria-label="Limpar tudo">C</button>
+      <button type="button" class="btn func" data-acao="apagar" aria-label="Apagar último dígito">⌫</button>
+      <button type="button" class="btn func" data-acao="porcentagem" aria-label="Porcentagem">%</button>
+      <button type="button" class="btn operador" data-operador="/" aria-label="Dividir">÷</button>
+
+      <button type="button" class="btn num" data-numero="7" aria-label="Sete">7</button>
+      <button type="button" class="btn num" data-numero="8" aria-label="Oito">8</button>
+      <button type="button" class="btn num" data-numero="9" aria-label="Nove">9</button>
+      <button type="button" class="btn operador" data-operador="*" aria-label="Multiplicar">×</button>
+
+      <button type="button" class="btn num" data-numero="4" aria-label="Quatro">4</button>
+      <button type="button" class="btn num" data-numero="5" aria-label="Cinco">5</button>
+      <button type="button" class="btn num" data-numero="6" aria-label="Seis">6</button>
+      <button type="button" class="btn operador" data-operador="-" aria-label="Subtrair">−</button>
+
+      <button type="button" class="btn num" data-numero="1" aria-label="Um">1</button>
+      <button type="button" class="btn num" data-numero="2" aria-label="Dois">2</button>
+      <button type="button" class="btn num" data-numero="3" aria-label="Três">3</button>
+      <button type="button" class="btn operador" data-operador="+" aria-label="Somar">+</button>
+
+      <button type="button" class="btn num" data-numero="0" aria-label="Zero" style="grid-column: span 2;">0</button>
+      <button type="button" class="btn num" data-numero="." aria-label="Ponto decimal">.</button>
+      <button type="button" class="btn igual" data-acao="calcular" aria-label="Calcular resultado">=</button>
+    </div>
+    <div class="historico" id="historico" aria-label="Histórico de cálculos" role="list"></div>
+  </div>
+  <script src="main.js" type="module"></script>
+</body>
+</html>

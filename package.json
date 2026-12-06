@@ -1,0 +1,18 @@
+{
+  "name": "calculadora-portatil",
+  "version": "1.0.0",
+  "description": "Calculadora portátil para Windows - roda direto do pendrive",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "preview": "tauri build --debug"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "canvas": "^3.2.3"
+  }
+}

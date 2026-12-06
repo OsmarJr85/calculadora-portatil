@@ -1,0 +1,109 @@
+name: Build macOS DMG
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:  # manual trigger
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS DMG
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli@latest
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./calculadora-portatil
+
+      - name: Build frontend (create dist)
+        run: |
+          mkdir -p dist
+          cp index.html style.css main.js dist/
+        working-directory: ./calculadora-portatil
+
+      - name: Build Tauri app (universal binary)
+        run: npx tauri build --target universal-apple-darwin
+        working-directory: ./calculadora-portatil/src-tauri
+        env:
+          TAURI_SIGNING_IDENTITY: ""  # deixe vazio para build sem assinatura (Developer ID opcional)
+
+      - name: Find DMG artifact
+        id: find-dmg
+        run: |
+          DMG_PATH=$(find . -name "*.dmg" -type f | head -1)
+          if [ -z "$DMG_PATH" ]; then
+            echo "::error::Nenhum .dmg encontrado"
+            exit 1
+          fi
+          echo "dmg_path=$DMG_PATH" >> $GITHUB_OUTPUT
+          echo "dmg_name=$(basename $DMG_PATH)" >> $GITHUB_OUTPUT
+
+      - name: Upload DMG as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Calculadora-Portatil-macOS
+          path: ${{ steps.find-dmg.outputs.dmg_path }}
+          retention-days: 30
+
+      - name: Create Release (se for tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.find-dmg.outputs.dmg_path }}
+          name: Calculadora Portátil ${{ github.ref_name }}
+          body: |
+            ## Calculadora Portátil para macOS
+
+            ### Instalação
+            1. Baixe o `.dmg` abaixo
+            2. Abra o arquivo e arraste para a pasta Applications
+            3. Na primeira execução: Ctrl+Click → Abrir (por ser app não assinado)
+
+            ### Requisitos
+            - macOS 10.15 (Catalina) ou superior
+            - Apple Silicon (M1/M2/M3) ou Intel
+
+            ### Funcionalidades
+            - Tema claro/branco
+            - Janela fixa 320×700
+            - Histórico de cálculos
+            - Suporte a teclado
+            - Portable (roda direto do pendrive)
+
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,14 @@
+[package]
+name = "calculadora-portatil"
+version = "1.0.0"
+edition = "2021"
+description = "Calculadora portátil para Windows - roda direto do pendrive"
+authors = ["Você <seu@email.com>"]
+license = "MIT"
+repository = "https://github.com/seu-usuario/calculadora-portatil"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macros"] }
