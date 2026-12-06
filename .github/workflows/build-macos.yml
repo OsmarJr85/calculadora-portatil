@@ -13,7 +13,7 @@ jobs:
   build-macos:
     name: Build macOS DMG
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: .
@@ -28,10 +28,10 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Setup Rust
+      - name: Setup Rust (both macOS targets)
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
 
       - name: Install Tauri CLI
         run: npm install -g @tauri-apps/cli@latest
@@ -56,7 +56,7 @@ jobs:
           cp index.html style.css main.js dist/
 
       - name: Build Tauri app (universal binary)
-        run: npx tauri build --target universal-apple-darwin
+        run: npx tauri build
         working-directory: ./src-tauri
         env:
           TAURI_SIGNING_IDENTITY: ""
@@ -67,6 +67,7 @@ jobs:
           DMG_PATH=$(find . -name "*.dmg" -type f | head -1)
           if [ -z "$DMG_PATH" ]; then
             echo "::error::Nenhum .dmg encontrado"
+            find . -name "*.dmg" -type f
             exit 1
           fi
           echo "dmg_path=$DMG_PATH" >> $GITHUB_OUTPUT
