@@ -36,7 +36,8 @@
     "targets": "all",
     "icon": [
       "../icons/icon.ico",
-      "../icons/icon.png"
+      "../icons/icon.png",
+      "../icons/icon.icns"
     ],
     "windows": {
       "certificateThumbprint": null,
@@ -47,6 +48,14 @@
         "type": "embedBootstrapper"
       },
       "allowDowngrades": false
+    },
+    "macOS": {
+      "frameworks": [],
+      "minimumSystemVersion": "10.15",
+      "exceptionDomain": "",
+      "signingIdentity": null,
+      "providerShortName": null,
+      "entitlements": null
     }
   }
 }
