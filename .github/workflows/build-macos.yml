@@ -4,7 +4,7 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:  # manual trigger
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,6 +14,9 @@ jobs:
     name: Build macOS DMG
     runs-on: macos-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: .
 
     steps:
       - name: Checkout repository
@@ -46,19 +49,17 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-        working-directory: ./calculadora-portatil
 
       - name: Build frontend (create dist)
         run: |
           mkdir -p dist
           cp index.html style.css main.js dist/
-        working-directory: ./calculadora-portatil
 
       - name: Build Tauri app (universal binary)
         run: npx tauri build --target universal-apple-darwin
-        working-directory: ./calculadora-portatil/src-tauri
+        working-directory: ./src-tauri
         env:
-          TAURI_SIGNING_IDENTITY: ""  # deixe vazio para build sem assinatura (Developer ID opcional)
+          TAURI_SIGNING_IDENTITY: ""
 
       - name: Find DMG artifact
         id: find-dmg
